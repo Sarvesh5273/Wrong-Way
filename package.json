@@ -1,0 +1,27 @@
+{
+  "name": "wrong-way-test",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "preview": "npm run build && node scripts/preview.mjs",
+    "devvit:upload": "npm run build && npx devvit upload",
+    "devvit:playtest": "npm run build && npx devvit playtest"
+  },
+  "dependencies": {
+    "@devvit/web": "0.15.6",
+    "@hono/node-server": "^1.13.8",
+    "hono": "^4.7.4"
+  },
+  "devDependencies": {
+    "devvit": "0.15.6",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.8.2"
+  },
+  "license": "BSD-3-Clause"
+}

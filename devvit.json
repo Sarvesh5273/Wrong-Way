@@ -1,0 +1,56 @@
+{
+  "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
+  "name": "wrong-way-test",
+  "post": {
+    "dir": "dist/client",
+    "entrypoints": {
+      "default": {
+        "entry": "index.html",
+        "height": "tall",
+        "styles": {
+          "height": "tall",
+          "backgroundColor": "#202128ff",
+          "backgroundColorDark": "#121418ff"
+        }
+      }
+    }
+  },
+  "server": {
+    "dir": "dist/server",
+    "entry": "index.cjs"
+  },
+  "permissions": {
+    "redis": true,
+    "reddit": {
+      "enable": true,
+      "asUser": ["SUBMIT_COMMENT"]
+    }
+  },
+  "settings": {
+    "global": {
+      "approvedCommentVersion": {
+        "type": "string",
+        "label": "Version approved for commenting as the player",
+        "helpText": "Enter the exact app version once Reddit approves its user comment permission.",
+        "defaultValue": ""
+      }
+    }
+  },
+  "menu": {
+    "items": [
+      {
+        "label": "Create Wrong Way Post",
+        "description": "Post the daily wayfinding puzzle",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/post-create"
+      }
+    ]
+  },
+  "scripts": {
+    "build": "npm run build"
+  },
+  "dev": {
+    "subreddit": "wrong_way_test_dev"
+  }
+}
