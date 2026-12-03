@@ -1,20 +1,28 @@
 # Wrong Way
 
-**Swap two signs, open the doors, and see where everyone ends up.**
-
-Wrong Way is a daily wayfinding puzzle inside a Reddit post. A sign change that gets the audience to the stage can send a speaker from the lobby straight into the broom closet. Can you fix both routes in one swap?
+**Swap two signs, open the doors, and see where everyone ends up.** In this daily Reddit puzzle, a sign that gets the audience to the stage can send a speaker into the broom closet. Can you fix both routes in one swap?
 
 [**Play on Reddit**](https://www.reddit.com/r/wrong_way_test_dev/comments/1yauznl/wrong_way_can_you_fix_the_theater_signs_without/) · [Devvit app listing](https://developers.reddit.com/apps/wrong-way-test)
 
-![Wrong Way cover featuring the playable Theater diorama and its signs](assets/showcase/cover.jpg)
+<p align="center">
+  <a href="https://www.reddit.com/r/wrong_way_test_dev/comments/1yauznl/wrong_way_can_you_fix_the_theater_signs_without/"><img src="assets/showcase/cover.jpg" width="640" alt="Play Wrong Way on Reddit. The Theater shows a visitor taking a wrong turn into the broom closet."></a>
+</p>
+
+## Gameplay
+
+<p align="center">
+  <a href="assets/showcase/theater-replay.gif"><img src="assets/showcase/theater-replay.gif" width="245" alt="The Theater replay. The audience enters the closet, then a sign swap sends them to the stage."></a>
+  <a href="assets/showcase/peer-counter-fix.jpg"><img src="assets/showcase/peer-counter-fix.jpg" width="245" alt="The Theater counter-fix. Both visitors reach their destinations after one swap."></a>
+  <a href="assets/showcase/aquarium.jpg"><img src="assets/showcase/aquarium.jpg" width="245" alt="The Aquarium. A different floor plan with a lobby entrance and a reef destination."></a>
+</p>
+
+<p align="center"><sub>Theater replay · One-swap counter-fix · The Aquarium</sub></p>
 
 ## Play a round
 
-1. Tap **Open Doors** to watch the visitor. At a `+` junction, they follow the nearest visible sign for their role. Walls and rooms block sightlines.
-2. Tap two placards to swap them, then run the route again. The solid trail shows where the visitor walked. The dashed beam shows what they could see at the turn.
-3. After a solve, open **Try Peer Challenge** and pick a different visitor or entrance. When a route breaks and can be repaired in one swap, try the **1-Swap Counter-Fix**. Both visitors must reach their destinations.
-
-<img src="assets/showcase/theater-replay.gif" width="390" alt="The audience reaches the broom closet, then a sign swap sends it to the stage">
+1. Tap **Open Doors**. At a `+` junction, the visitor follows the nearest visible sign for their role. Walls and rooms block sightlines.
+2. **Swap two signs** and run the route again. The solid trail shows the walk. The dashed beam shows the sign the visitor read.
+3. After a solve, open **Try Peer Challenge** and pick a different entrance. If the route breaks, try the **1-Swap Counter-Fix** and get both visitors to their destinations.
 
 <details>
 <summary>Guided Theater demo with the solution</summary>
@@ -26,19 +34,11 @@ Wrong Way is a daily wayfinding puzzle inside a Reddit post. A sign change that 
 
 </details>
 
-## A route another player can break
+## Daily play and community challenges
 
-Signed-in players leave solved layouts for other players to test from different entrances. A valid break becomes a saved challenge. **Fix Community Challenge** lets a later visitor reopen it and try the one-swap repair. The labeled **Intern’s Layout** gives every venue a challenge on a fresh post.
-
-<img src="assets/showcase/peer-counter-fix.jpg" width="390" alt="Theater counter-fix result showing both visitors reached their destinations in one swap">
-
-## A different venue each day
-
-The featured venue changes at **00:00 UTC** starting December 8, 2026 with the Theater. All **14 venues** are playable from **Venue Archive**. Each has a distinct 6×5 floor plan, with different entrances, sign positions, and destinations. The Museum opens with a sign hidden behind a wall. The Aquarium takes three swaps to get guests from the lobby to the reef, then gives the marine keeper a different entrance to test.
-
-Signed-in daily solves build a streak. **Share result** prepares text players can copy into a Reddit comment. Sound is optional.
-
-<img src="assets/showcase/aquarium.jpg" width="390" alt="Aquarium board with a different floor plan, entrance, and set of destinations">
+- **Break and fix a layout.** Signed-in players save solved layouts for others to test. **Fix Community Challenge** reopens a saved break. **Intern’s Layout** gives every venue a playable challenge on a fresh post.
+- **Explore 14 venues.** Each has a distinct 6×5 floor plan. The Museum hides a sign behind a wall, and the Aquarium has a three-swap par. Visit any board in **Venue Archive**. The daily rotation starts December 8, 2026 at **00:00 UTC** with the Theater.
+- **Keep a streak.** Signed-in daily solves build your streak. **Share result** gives you a result card to copy into a Reddit comment. Sound is optional.
 
 ## Build and test
 
