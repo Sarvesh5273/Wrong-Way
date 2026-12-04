@@ -313,7 +313,9 @@ function drawEntranceThresholds(
 
 /* ---------- Modular 1-Tile Diorama Room Props (keyed by room.id) ---------- */
 
-function drawStageProp(ctx: CanvasRenderingContext2D, x: number, y: number, active: boolean): void {
+function drawStageProp(
+  ctx: CanvasRenderingContext2D, x: number, y: number, active: boolean, reaction: number,
+): void {
   // Raised dark mahogany stage floor
   ctx.fillStyle = "#5c2f24";
   ctx.fillRect(x + 2, y + 2, DIORAMA_CELL - 4, DIORAMA_CELL - 10);
@@ -336,13 +338,27 @@ function drawStageProp(ctx: CanvasRenderingContext2D, x: number, y: number, acti
 
   // Warm glowing footlights along stage apron
   const lightY = y + DIORAMA_CELL - 12;
+  if (reaction > 0) {
+    const spotlight = ctx.createLinearGradient(x, y + 7, x, lightY);
+    spotlight.addColorStop(0, `rgba(255, 236, 176, ${0.7 * reaction})`);
+    spotlight.addColorStop(1, `rgba(255, 206, 119, ${0.28 * reaction})`);
+    ctx.fillStyle = spotlight;
+    ctx.beginPath();
+    ctx.moveTo(x + 23, y + 7);
+    ctx.lineTo(x + 5, lightY);
+    ctx.lineTo(x + 43, lightY);
+    ctx.lineTo(x + 27, y + 7);
+    ctx.closePath();
+    ctx.fill();
+  }
+  const radius = (active ? 8 : 5.5) + reaction * 3;
   for (const offset of [10, 19, 29, 38]) {
-    const glow = ctx.createRadialGradient(x + offset, lightY, 1, x + offset, lightY, active ? 8 : 5.5);
+    const glow = ctx.createRadialGradient(x + offset, lightY, 1, x + offset, lightY, radius);
     glow.addColorStop(0, "rgba(255, 234, 158, 0.95)");
     glow.addColorStop(1, "rgba(255, 196, 92, 0)");
     ctx.fillStyle = glow;
     ctx.beginPath();
-    ctx.arc(x + offset, lightY, active ? 8 : 5.5, 0, Math.PI * 2);
+    ctx.arc(x + offset, lightY, radius, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.beginPath();
@@ -352,7 +368,7 @@ function drawStageProp(ctx: CanvasRenderingContext2D, x: number, y: number, acti
   }
 }
 
-function drawClosetProp(ctx: CanvasRenderingContext2D, x: number, y: number): void {
+function drawClosetProp(ctx: CanvasRenderingContext2D, x: number, y: number, reaction: number): void {
   // Utility speckled concrete linoleum floor
   ctx.fillStyle = "#8f7a68";
   ctx.fillRect(x + 2, y + 2, DIORAMA_CELL - 4, DIORAMA_CELL - 4);
@@ -392,6 +408,9 @@ function drawClosetProp(ctx: CanvasRenderingContext2D, x: number, y: number): vo
   ctx.save();
   ctx.translate(x + 8, y + 19);
   ctx.rotate(-0.12);
+  ctx.translate(0, 13);
+  ctx.rotate(1.12 * reaction);
+  ctx.translate(0, -13);
   ctx.fillStyle = "#e2b485";
   ctx.fillRect(-1.5, -14, 3, 24);
   ctx.fillStyle = "#efc76f";
@@ -707,15 +726,16 @@ function drawRoomStamp(
   room: Room,
   isTarget: boolean,
   theme: VenueTheme,
+  reaction: number,
 ): void {
   const pt = coordToPoint(room.coord);
   const x = DIORAMA_GRID_X + pt.col * DIORAMA_CELL;
   const y = DIORAMA_GRID_Y + pt.row * DIORAMA_CELL;
 
   if (room.id === "stage") {
-    drawStageProp(ctx, x, y, isTarget);
+    drawStageProp(ctx, x, y, isTarget, reaction);
   } else if (room.id === "closet") {
-    drawClosetProp(ctx, x, y);
+    drawClosetProp(ctx, x, y, reaction);
   } else if (room.id === "greenroom") {
     drawGreenroomProp(ctx, x, y);
   } else if (room.id === "gallery") {
@@ -780,6 +800,7 @@ export function renderDiorama(
   canvas: HTMLCanvasElement,
   board: Board,
   highlighted: readonly Scenario[],
+  reaction?: { roomId: string; progress: number },
 ): void {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
@@ -858,7 +879,7 @@ export function renderDiorama(
   // 5. Modular room diorama props (Stage, Closet, Greenroom, Gallery, Workshop, Storage)
   const targetRooms = new Set<string>(highlighted.map((s) => s.goalRoom));
   for (const room of board.rooms) {
-    drawRoomStamp(ctx, room, targetRooms.has(room.id), theme);
+    drawRoomStamp(ctx, room, targetRooms.has(room.id), theme, reaction?.roomId === room.id ? reaction.progress : 0);
   }
 
   // 6. Soft wall-base ambient occlusion shadows cast onto floors/props

@@ -820,6 +820,7 @@ button:disabled {
 
 .placard-card {
   position: relative;
+  pointer-events: none;
   width: 100%;
   height: 100%;
   background: #fcf8ee;
@@ -833,6 +834,17 @@ button:disabled {
   overflow: hidden;
   padding-bottom: 2px;
   transition: border-color 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+}
+
+.placard-card.is-exchanging {
+  animation-name: placard-exchange;
+  animation-timing-function: cubic-bezier(0.25, 0.75, 0.3, 1);
+}
+
+@keyframes placard-exchange {
+  from { transform: var(--swap-from); }
+  50% { transform: var(--swap-lift); }
+  to { transform: none; }
 }
 
 .placard-bar {
@@ -1156,6 +1168,28 @@ button:disabled {
   gap: 8px;
 }
 
+.next-venue-button {
+  flex-direction: column;
+  gap: 1px;
+  line-height: 1.15;
+}
+
+.next-venue-button small {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+@keyframes checks-clear {
+  45% {
+    background-color: #c4ecd8;
+    box-shadow: inset 0 0 0 1px #4ba980;
+  }
+}
+
+.check-badges.is-celebrating .check-badge {
+  animation: checks-clear 420ms ease-out;
+}
+
 /* ---------- Reduced Motion ---------- */
 
 @media (prefers-reduced-motion: reduce) {
@@ -1168,7 +1202,9 @@ button:disabled {
   }
 
   .placard-btn.is-guilty .placard-card,
-  .sightline-beam {
+  .placard-card.is-exchanging,
+  .sightline-beam,
+  .check-badges.is-celebrating .check-badge {
     animation: none !important;
   }
 }

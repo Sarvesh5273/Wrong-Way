@@ -69,15 +69,17 @@ function tone(
   source.stop(start + length);
 }
 
-export function playSound(kind: Sound): void {
+export function playSound(kind: Sound, delayMs = 0): void {
   if (muted) return;
   const context = getAudio();
   if (!context) return;
   if (context.state !== "running") {
-    void context.resume().catch(() => {});
+    void context.resume().then(() => {
+      if (kind === "swap" && context.state === "running") playSound(kind, delayMs);
+    }).catch(() => {});
     return;
   }
-  const start = context.currentTime;
+  const start = context.currentTime + delayMs / 1000;
   switch (kind) {
     case "swap":
       tone(context, start, 0.06, 490, 260, 0.042, "triangle");

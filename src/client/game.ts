@@ -43,6 +43,9 @@ const SVG_NS = "http://www.w3.org/2000/svg";
 const STEP_WALK_MS = 160;
 const JUNCTION_PAUSE_MS = 300;
 const CHAIN_PAUSE_MS = 460;
+const ROOM_REACTION_MS = 340;
+const SWAP_ANIMATION_MS = 210;
+let roomReaction: { roomId: string; startedAt: number } | null = null;
 
 type PlayMode = "solo" | "peer_test" | "counter_fix";
 type CalloutTone = "neutral" | "guilty" | "pass" | "warn";
@@ -361,6 +364,32 @@ function getHighlightedScenarios(): Scenario[] {
 function cancelActiveReplay(): void {
   state.replayToken += 1;
   state.isReplaying = false;
+  roomReaction = null;
+}
+
+function drawDiorama(highlighted = getHighlightedScenarios()): boolean {
+  const canvas = rootEl.querySelector<HTMLCanvasElement>("canvas.diorama-canvas");
+  if (!canvas) return false;
+  const elapsed = roomReaction ? (performance.now() - roomReaction.startedAt) / ROOM_REACTION_MS : 1;
+  const progress = 1 - (1 - Math.min(1, elapsed)) ** 3;
+  renderDiorama(canvas, venue, highlighted, roomReaction
+    ? { roomId: roomReaction.roomId, progress }
+    : undefined);
+  return progress < 1;
+}
+
+function reactToRoom(result: SimResult): void {
+  if (result.roomHit !== "stage" && result.roomHit !== "closet") return;
+  const reducedMotion = prefersReducedMotion();
+  const reaction = {
+    roomId: result.roomHit,
+    startedAt: performance.now() - (reducedMotion ? ROOM_REACTION_MS : 0),
+  };
+  roomReaction = reaction;
+  function paint(): void {
+    if (roomReaction === reaction && drawDiorama()) requestAnimationFrame(paint);
+  }
+  paint();
 }
 
 /* ---------- SVG Sightline & Miniature Visitor Rendering ---------- */
@@ -842,6 +871,7 @@ async function animateSimResult(
 
   if (prefersReducedMotion()) {
     renderStaticFinalResult(scenario, result);
+    reactToRoom(result);
     playSound(result.passed ? "success" : "failure");
     return token === state.replayToken;
   }
@@ -922,6 +952,7 @@ async function animateSimResult(
   }
 
   drawTerminalStatus(finalPt.x, finalPt.y, result.passed, result.reason);
+  reactToRoom(result);
   playSound(result.passed ? "success" : "failure");
   if (!result.passed) applyGuiltyFreezeFrame(result);
   return token === state.replayToken;
@@ -946,6 +977,11 @@ function startSoloMode(): void {
   state.calloutTitle = "Open Doors to see the wrong turn, or swap 2 signs.";
   state.calloutSub = "At +, visitors read the nearest matching sign in sight.";
   render();
+}
+
+function nextVenue(): Board {
+  const index = boardOrder.indexOf(venue.id);
+  return boards[boardOrder[(index + 1) % boardOrder.length]];
 }
 
 function openVenue(id: BoardId): void {
@@ -1015,6 +1051,26 @@ function startCounterFixMode(challenge: PeerChallenge): void {
 
 /* ---------- Interaction Handlers ---------- */
 
+function animatePlacardSwap(first: Coord, second: Coord): number {
+  if (prefersReducedMotion()) return 0;
+
+  for (const [from, to] of [[first, second], [second, first]]) {
+    const origin = rootEl.querySelector<HTMLElement>(`[data-slot="${from}"]`);
+    const target = rootEl.querySelector<HTMLElement>(`[data-slot="${to}"]`);
+    const card = target?.querySelector<HTMLElement>(".placard-card");
+    if (!origin || !target || !card) continue;
+    const start = origin.getBoundingClientRect();
+    const end = target.getBoundingClientRect();
+    const dx = start.left - end.left;
+    const dy = start.top - end.top;
+    card.style.setProperty("--swap-from", `translate(${dx}px, ${dy}px)`);
+    card.style.setProperty("--swap-lift", `translate(${dx / 2 + Math.sign(dy) * 8}px, ${dy / 2 - Math.sign(dx) * 8}px) scale(1.04)`);
+    card.style.animationDuration = `${SWAP_ANIMATION_MS}ms`;
+    card.classList.add("is-exchanging");
+  }
+  return SWAP_ANIMATION_MS;
+}
+
 function handlePlacardTap(slot: Coord): void {
   const locked =
     state.mode === "peer_test" ||
@@ -1075,8 +1131,8 @@ function handlePlacardTap(slot: Coord): void {
     }
   }
 
+  roomReaction = null;
   state.layout = candidate;
-  playSound("swap");
   state.selectedSlot = null;
   state.check1State = "idle";
   state.check2State = "idle";
@@ -1104,6 +1160,15 @@ function handlePlacardTap(slot: Coord): void {
   }
 
   render();
+  const landingDelay = animatePlacardSwap(fromSlot, slot);
+  playSound("swap", landingDelay);
+  if (landingDelay > 0) {
+    try {
+      navigator.vibrate?.(12);
+    } catch {
+      // Embedded browsers may block vibration.
+    }
+  }
 }
 
 function handleReset(): void {
@@ -1129,6 +1194,7 @@ function handleReset(): void {
 async function handleOpenDoors(): Promise<void> {
   if (state.isReplaying) return;
 
+  roomReaction = null;
   state.selectedSlot = null;
   state.replayToken += 1;
   const token = state.replayToken;
@@ -1291,6 +1357,7 @@ async function handleOpenDoors(): Promise<void> {
     }
 
     state.counterFixSolved = true;
+    rootEl.querySelector(".check-badges")?.classList.add("is-celebrating");
     const saved = await apiPostCounterFix(challenge, state.layout);
     if (token !== state.replayToken) return;
 
@@ -1547,9 +1614,14 @@ function renderFooterButtons(): string {
   }
 
   if (state.counterFixSolved) {
+    const next = nextVenue();
+    const title = next.title.replace(/^The /, "the ");
     return `
       <button type="button" class="btn btn-secondary" data-action="back-peer">Test Peer</button>
-      <button type="button" class="btn btn-accent btn-grow" data-action="back-solo">Play Again</button>
+      <button type="button" class="btn btn-accent btn-grow next-venue-button" data-action="next-venue">
+        <span>Try ${escapeHtml(title)}</span>
+        ${next.id === "museum" ? "<small>A wall hides the sign</small>" : ""}
+      </button>
     `;
   }
 
@@ -1718,8 +1790,7 @@ function render(): void {
     </div>
   `;
 
-  const canvas = rootEl.querySelector<HTMLCanvasElement>("canvas.diorama-canvas");
-  if (canvas) renderDiorama(canvas, venue, highlighted);
+  drawDiorama(highlighted);
 
   if (!state.isReplaying && !state.soloSolved && !state.counterFixSolved) {
     const startSc = getActiveScenario();
@@ -1814,6 +1885,10 @@ function handleAction(action: string): void {
       break;
     case "back-peer":
       startPeerChallengeMode();
+      break;
+    case "next-venue":
+      openVenue(nextVenue().id);
+      rootEl.querySelector<HTMLButtonElement>('[data-action="open-doors"]')?.focus();
       break;
     default:
       break;

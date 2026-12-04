@@ -23,6 +23,7 @@
 1. Tap **Open Doors**. At a `+` junction, the visitor follows the nearest visible sign for their role. Walls and rooms block sightlines.
 2. **Swap two signs** and run the route again. The solid trail shows the walk. The dashed beam shows the sign the visitor read.
 3. After a solve, open **Try Peer Challenge** and pick a different entrance. If the route breaks, try the **1-Swap Counter-Fix** and get both visitors to their destinations.
+4. When both routes clear, the next venue button opens a different floor plan. After the Theater, choose **Try the Museum**.
 
 <details>
 <summary>Guided Theater demo with the solution</summary>
@@ -54,4 +55,4 @@ npm run preview
 
 Open the [local preview](http://127.0.0.1:4188/). For a two-player check, open [Alice](http://127.0.0.1:4188/?tester=alice) and [Bob](http://127.0.0.1:4188/?tester=bob) in separate tabs. Local preview data resets when the server restarts.
 
-The linked Reddit demo runs **v0.0.3** in `r/wrong_way_test_dev`, with the [Devvit Admin Helper](https://developers.reddit.com/apps/devvit-dev-bot) installed for judge access. With the Devvit CLI signed in, `npm run devvit:playtest` targets that test subreddit. The playtest uses copyable result cards. Reddit approval for the running version is required to enable direct user commenting.
+The linked Reddit demo runs **v0.0.4** in `r/wrong_way_test_dev`, with the [Devvit Admin Helper](https://developers.reddit.com/apps/devvit-dev-bot) installed for judge access. With the Devvit CLI signed in, `npm run devvit:playtest` targets that test subreddit. The playtest uses copyable result cards. Reddit approval for the running version is required to enable direct user commenting.
