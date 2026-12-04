@@ -756,6 +756,14 @@ function applyGuiltyFreezeFrame(result: SimResult): void {
   }
 }
 
+function replayFailureHint(result: SimResult, nextStep: string): string {
+  const decision = result.guiltyDecision;
+  if (decision?.blockedSlots.length) return "Swap a matching sign into view.";
+  if (decision?.tiedSlots.length) return "Leave one closest matching sign.";
+  if (decision?.chosenSlot) return `Red beam = guilty sign. ${nextStep}`;
+  return nextStep;
+}
+
 function setCallout(tone: CalloutTone, title: string, sub: string): void {
   state.calloutTone = tone;
   state.calloutTitle = title;
@@ -1156,7 +1164,7 @@ async function handleOpenDoors(): Promise<void> {
     } else {
       state.calloutTone = "guilty";
       state.calloutTitle = result.message;
-      state.calloutSub = "Red beam = guilty sign. Swap two placards to fix.";
+      state.calloutSub = replayFailureHint(result, "Swap two placards to fix.");
       syncFooterAndTopBar();
       setCallout(state.calloutTone, state.calloutTitle, state.calloutSub);
     }
@@ -1265,7 +1273,7 @@ async function handleOpenDoors(): Promise<void> {
         "guilty",
         peerResult.message,
         dist === 0
-          ? "Red beam = guilty sign. Make 1 swap to fix both."
+          ? replayFailureHint(peerResult, "Make 1 swap to fix both.")
           : "Still failing Check 2/2 — undo and try another.",
       );
       syncFooterAndTopBar();

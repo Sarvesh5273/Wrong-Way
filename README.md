@@ -54,4 +54,4 @@ npm run preview
 
 Open the [local preview](http://127.0.0.1:4188/). For a two-player check, open [Alice](http://127.0.0.1:4188/?tester=alice) and [Bob](http://127.0.0.1:4188/?tester=bob) in separate tabs. Local preview data resets when the server restarts.
 
-The linked Reddit demo runs **v0.0.2** in `r/wrong_way_test_dev`, with the [Devvit Admin Helper](https://developers.reddit.com/apps/devvit-dev-bot) installed for judge access. With the Devvit CLI signed in, `npm run devvit:playtest` targets that test subreddit. The playtest uses copyable result cards. Reddit approval for the running version is required to enable direct user commenting.
+The linked Reddit demo runs **v0.0.3** in `r/wrong_way_test_dev`, with the [Devvit Admin Helper](https://developers.reddit.com/apps/devvit-dev-bot) installed for judge access. With the Devvit CLI signed in, `npm run devvit:playtest` targets that test subreddit. The playtest uses copyable result cards. Reddit approval for the running version is required to enable direct user commenting.
